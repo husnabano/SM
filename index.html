@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Door Price Calculator 3.3</title>
+<style>
+  :root{font-family:system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial,sans-serif}
+  body{
+    margin:0;
+    background: linear-gradient(to bottom right, #f0f8ff, #e6f7ff);
+    color:#111;
+    display:flex;
+    flex-direction:column;
+    min-height:100vh;
+  }
+  header{
+    background: linear-gradient(to right, #1e88e5, #42a5f5);
+    color:#fff;
+    padding:16px;
+    font-size:20px;
+    font-weight:700;
+    text-align:center;
+  }
+  main{
+    padding:14px;
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+    max-width:900px;
+    margin:auto;
+  }
+  .row{display:flex;gap:8px;flex-wrap:wrap}
+  input[type=number], input[type=text], select{
+    flex:1;padding:10px;border:1px solid #d6d9e6;border-radius:8px;font-size:16px
+  }
+  label{font-size:13px;color:#444;margin-bottom:6px}
+  button{
+    background: linear-gradient(to right,#1e88e5,#42a5f5);
+    color:#fff;
+    border:none;
+    padding:10px 12px;
+    border-radius:10px;
+    font-weight:600;
+    cursor:pointer;
+  }
+  button.ghost{
+    background:#fff;color:#1e88e5;border:1px solid #cfe5ff;
+  }
+  button:hover{
+    opacity:0.9;
+    transform:scale(1.02);
+    transition:0.2s;
+  }
+  table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:6px;
+    font-size:14px;
+    background:#fff;
+    border-radius:8px;
+    overflow:hidden;
+    box-shadow:0 2px 6px rgba(20,30,60,0.1);
+  }
+  th,td{padding:8px;border-bottom:1px solid #eee;text-align:left}
+  th{background:#d6eaff;font-weight:700}
+  /* Alternate row colors */
+  #itemsTable tbody tr:nth-child(even){background:#e6f7ff;}
+  #itemsTable tbody tr:nth-child(odd){background:#f9f9f9;}
+  /* Hover effect */
+  #itemsTable tbody tr:hover{background:#cfe5ff; transition:0.2s;}
+  .summary{
+    background: linear-gradient(to bottom right,#ffffff,#f0f8ff);
+    padding:12px;
+    border-radius:10px;
+    box-shadow:0 4px 12px rgba(20,30,60,0.1);
+  }
+  .small{font-size:13px;color:#666}
+  .flex-between{display:flex;justify-content:space-between;align-items:center}
+  footer{
+    padding:12px;
+    text-align:center;
+    font-size:13px;
+    color:#666;
+  }
+  .stickyTotal{
+    position:sticky;
+    bottom:0;
+    background: linear-gradient(to right, #42a5f5, #1e88e5);
+    color:#fff;
+    font-weight:700;
+    border-top:none;
+    border-radius:6px;
+    padding:12px 16px;
+    box-shadow:0 2px 6px rgba(0,0,0,0.1);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+  }
+  .highlight{animation: highlight 0.8s ease;}
+  @keyframes highlight{0%{background-color:#ffff99;}100%{background-color:transparent;}}
+  /* Color swatch style */
+  .colorSwatch {
+    width:18px;
+    height:18px;
+    border-radius:4px;
+    border:1px solid #ccc;
+    display:inline-block;
+    vertical-align:middle;
+    box-shadow:0 1px 2px rgba(0,0,0,0.2);
+  }
+  @media(min-width:700px){main{max-width:800px}}
+</style>
+</head>
+<body>
+<header>Door Price Calculator 3.3</header>
+<main>
+  <div class="summary">
+    <div class="row" style="gap:12px">
+      <div style="flex:1">
+        <label>Height (inches)</label>
+        <input id="height" type="number" placeholder="e.g. 72" min="0" />
+      </div>
+      <div style="flex:1">
+        <label>Width (inches)</label>
+        <input id="width" type="number" placeholder="e.g. 24" min="0" />
+      </div>
+      <div style="width:110px">
+        <label>Quantity</label>
+        <input id="qty" type="number" value="1" min="1" />
+      </div>
+    </div>
+
+    <div class="row" style="margin-top:8px;align-items:flex-end">
+      <div style="flex:1">
+        <label>Rate (₹ per sft)</label>
+        <input id="rate" type="number" value="95" min="0" />
+      </div>
+      <div style="width:140px">
+        <label>PF per door (₹)</label>
+        <input id="pf" type="number" value="25" min="0" />
+      </div>
+      <div style="width:120px">
+        <button id="addItemBtn">Add Item</button>
+      </div>
+      <div style="width:140px">
+        <label>Door Color</label>
+        <select id="doorColor">
+          <option value="white">White</option>
+          <option value="ivory">Ivory</option>
+          <option value="#d2b48c">Teakwood</option>
+          <option value="brown">Brown</option>
+        </select>
+      </div>
+    </div>
+
+    <div style="margin-top:10px" class="small">Note: sft per door = (H × W) ÷ 144. Amount = total sft × rate. PF total = qty × PF.</div>
+  </div>
+
+  <div style="background:#fff;padding:10px;border-radius:10px;box-shadow:0 2px 6px rgba(20,30,60,0.04)">
+    <div class="flex-between">
+      <strong>Order Items</strong>
+      <div>
+        <button class="ghost" id="clearBtn">Clear</button>
+        <button id="downloadCsv">Download CSV</button>
+      </div>
+    </div>
+
+    <table id="itemsTable" aria-live="polite">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Size (H×W)</th>
+          <th>Qty</th>
+          <th>SFT/door</th>
+          <th>Total SFT</th>
+          <th>Amount (SFT×Rate)</th>
+          <th>PF Total</th>
+          <th>Row Total</th>
+          <th>Color</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="itemsBody">
+        <tr><td colspan="10" class="small">No items yet — add one above.</td></tr>
+      </tbody>
+    </table>
+
+    <div class="stickyTotal">
+      <div>Grand Total</div>
+      <div id="grandTotal">₹0.00</div>
+    </div>
+  </div>
+</main>
+<footer>Tip: On Android Chrome / iPhone Safari → use "Add to Home Screen" to install.</footer>
+
+<script>
+(() => {
+  const items = [];
+  const body = document.getElementById('itemsBody');
+  const grandTotalEl = document.getElementById('grandTotal');
+
+  function fmt(n, dec=2){ return Number.isFinite(n) ? n.toFixed(dec) : '0.00'; }
+  function calcSftPerDoor(h,w){ return (!h || !w) ? 0 : (h*w)/144; }
+
+  function render(){
+    body.innerHTML = '';
+    if(items.length===0){
+      body.innerHTML='<tr><td colspan="10" class="small">No items yet — add one above.</td></tr>';
+    } else {
+      items.forEach((it,idx)=>{
+        const tr = document.createElement('tr');
+        tr.classList.add('highlight');
+        tr.innerHTML = `
+          <td>${idx+1}</td>
+          <td>${it.h}×${it.w}</td>
+          <td>${it.qty}</td>
+          <td>${fmt(it.sftPerDoor)}</td>
+          <td>${fmt(it.totalSft)}</td>
+          <td>₹${fmt(it.amount)}</td>
+          <td>₹${fmt(it.pfTotal)}</td>
+          <td>₹${fmt(it.rowTotal)}</td>
+          <td style="display:flex;align-items:center;gap:6px;">
+            <div class="colorSwatch" style="background:${it.color}"></div>
+            <span>${it.colorName}</span>
+          </td>
+          <td><button data-index="${idx}" class="removeBtn ghost" style="padding:6px;border-radius:6px">Delete</button></td>
+        `;
+        body.appendChild(tr);
+      });
+    }
+    const grandTotal = items.reduce((s,i)=>s+i.rowTotal,0);
+    grandTotalEl.textContent = '₹' + fmt(grandTotal);
+
+    document.querySelectorAll('.removeBtn').forEach(btn=>{
+      btn.addEventListener('click', e=>{
+        const i = Number(e.currentTarget.dataset.index);
+        items.splice(i,1);
+        render();
+      });
+    });
+  }
+
+  document.getElementById('addItemBtn').addEventListener('click', ()=>{
+    const h = Number(document.getElementById('height').value);
+    const w = Number(document.getElementById('width').value);
+    const qty = Number(document.getElementById('qty').value) || 0;
+    const rate = Number(document.getElementById('rate').value) || 0;
+    const pf = Number(document.getElementById('pf').value) || 0;
+    const color = document.getElementById('doorColor').value;
+    const colorNameMap = {'white':'White','ivory':'Ivory','#d2b48c':'Teakwood','brown':'Brown'};
+    const colorName = colorNameMap[color] || color;
+
+    if(!h || !w || !qty){ alert('Please enter Height, Width and Quantity.'); return; }
+
+    const sftPerDoor = calcSftPerDoor(h,w);
+    const totalSft = sftPerDoor*qty;
+    const amount = totalSft*rate;
+    const pfTotal = pf*qty;
+    const rowTotal = amount + pfTotal;
+
+    items.push({h,w,qty,rate,pf,sftPerDoor,totalSft,amount,pfTotal,rowTotal,color,colorName});
+    document.getElementById('height').value=''; document.getElementById('width').value=''; document.getElementById('qty').value=1;
+    render();
+  });
+
+  document.getElementById('clearBtn').addEventListener('click', ()=>{
+    if(!confirm('Clear all items?')) return;
+    items.length=0; render();
+  });
+
+  document.getElementById('downloadCsv').addEventListener('click', ()=>{
+    if(items.length===0){ alert('No items to download'); return; }
+    const hdr = ['#','Height','Width','Qty','SFT/door','Total SFT','Amount','PF Total','Row Total','Color'];
+    const rows = items.map((it,i)=>[i+1,it.h,it.w,it.qty,fmt(it.sftPerDoor),fmt(it.totalSft),fmt(it.amount),fmt(it.pfTotal),fmt(it.rowTotal),it.colorName]);
+    const csv = [hdr.join(','), ...rows.map(r=>r.join(','))].join('\n');
+    const blob = new Blob([csv], {type:'text/csv'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href=url; a.download='door-order.csv'; a.click();
+    URL.revokeObjectURL(url);
+  });
+})();
+</script>
+</body>
+</html>
